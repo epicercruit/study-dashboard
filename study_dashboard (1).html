@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STUDY DASHBOARD</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d33;--panel2:#1c2945;--text:#eef3ff;--muted:#9eaccb;--blue:#69a7ff;--cyan:#56e0d0;--purple:#a88bff;--line:#2b3958}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1d3158 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:3px}.top h1{margin:5px 0;font-size:clamp(26px,5vw,40px);letter-spacing:1px}.sub{color:var(--muted);margin:0}
+.pill{border:1px solid #385078;background:#172642;color:#bcd5ff;padding:9px 13px;border-radius:999px;font-size:13px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{background:linear-gradient(145deg,rgba(28,41,69,.97),rgba(17,26,46,.97));border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 35px #0003}
+.panel h2{font-size:17px;margin:0 0 15px}.timer{text-align:center}.mode{display:flex;justify-content:center;gap:8px;margin-bottom:12px}.mode button,.btn{border:1px solid #405477;background:#223252;color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:700}.mode button.active,.btn.primary{background:linear-gradient(100deg,#397fe2,#765de5);border-color:transparent}.clock{font-size:clamp(58px,10vw,86px);font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:5px 0}.timer small{color:var(--muted)}.actions{display:flex;justify-content:center;gap:9px;margin-top:16px;flex-wrap:wrap}
+.progressline{height:9px;background:#0e172a;border-radius:20px;overflow:hidden;margin:13px 0 7px}.progressline span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .2s}
+.statrow{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.field{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0e172a;color:var(--text);outline:none}.field:focus{border-color:var(--blue)}
+.tasklist{display:grid;gap:10px}.task{display:flex;gap:10px;align-items:flex-start;padding:11px;background:#101a30;border:1px solid #253451;border-radius:12px}.task input{accent-color:#68a7ff;width:17px;height:17px;margin-top:2px}.task label{flex:1;line-height:1.45}.task.done label{text-decoration:line-through;color:#8190ae}
+.schedule{display:grid;gap:8px}.slot{display:grid;grid-template-columns:105px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:#101a30;border:1px solid #253451}.slot time{color:#8fbaff;font-weight:750;font-size:13px}.slot span{font-size:14px}.slot input{accent-color:#68a7ff;width:17px;height:17px}
+.reviewgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.review{background:#101a30;border:1px solid #253451;border-radius:12px;padding:12px 8px;text-align:center}.review strong{display:block;color:var(--cyan);font-size:20px}.review label{font-size:12px;color:var(--muted)}
+textarea{resize:vertical;min-height:100px}.full{grid-column:1/-1}.muted{color:var(--muted);font-size:13px}.footer{text-align:center;color:#7888a9;font-size:12px;margin-top:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.slot{grid-template-columns:88px 1fr auto}.panel{padding:16px}.reviewgrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div><div class="eyebrow">LEVEL UP YOUR LEARNING</div><h1>🎮 STUDY DASHBOARD</h1><p class="sub">小さな積み重ねで、今日の自分をレベルアップ！</p></div>
+ <div class="pill" id="today"></div>
+</header>
+<div class="grid">
+<section class="panel timer">
+ <h2>⏱️ ポモドーロタイマー</h2>
+ <div class="mode"><button id="focusMode" class="active">勉強 25分</button><button id="breakMode">休憩 5分</button></div>
+ <div class="clock" id="clock">25:00</div><small id="timerHint">集中タイム！まずは一つ進めよう。</small>
+ <div class="actions"><button class="btn primary" id="start">スタート</button><button class="btn" id="pause">一時停止</button><button class="btn" id="reset">リセット</button></div>
+ <p class="muted">勉強セッション完了：<b id="sessions">0</b> 回</p>
+</section>
+<section class="panel">
+ <h2>📊 今日の進み具合</h2>
+ <div style="font-size:34px;font-weight:800" id="percent">0%</div>
+ <div class="progressline"><span id="bar"></span></div>
+ <div class="statrow"><span>チェックしたタスク</span><span id="count">0 / 13</span></div>
+ <div style="margin-top:18px"><label class="muted" for="subject">今日の勉強する教科</label><input class="field" id="subject" placeholder="例：数学・英語・理科"></div>
+ <p class="muted">チェックやメモはこのブラウザに自動保存されるよ。</p>
+</section>
+<section class="panel">
+ <h2>🧠 勉強テクニック・チェックリスト</h2>
+ <div class="tasklist" id="tasks"></div>
+</section>
+<section class="panel">
+ <h2>📅 平日の勉強スケジュール</h2>
+ <div class="schedule" id="schedule"></div>
+ <p class="muted">学校が18:00に終わり、帰宅後に休憩する想定の例。予定に合わせて調整してね。</p>
+</section>
+<section class="panel">
+ <h2>🔁 間隔をあけて復習</h2>
+ <p class="muted">今日学んだ内容を、時間をあけてもう一度チェック！</p>
+ <div class="reviewgrid" id="reviews"></div>
+</section>
+<section class="panel">
+ <h2>📝 今日のメモ</h2>
+ <textarea class="field" id="notes" placeholder="今日わかったこと・まだ難しいこと・明日やることを書こう！"></textarea>
+</section>
+<section class="panel full">
+ <h2>🌙 今日のコンディション</h2>
+ <label class="task"><input type="checkbox" id="sleep"><span>今夜は8〜10時間の睡眠を目指して、寝る準備をする</span></label>
+ <p class="muted">睡眠も勉強の一部。無理に勉強時間を増やさず、休むことも大切！</p>
+</section>
+</div>
+<div class="footer">STUDY DASHBOARD • YOUR PROGRESS IS SAVED ON THIS DEVICE</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('study_'+k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem('study_'+k,JSON.stringify(v));
+$('today').textContent=new Intl.DateTimeFormat('ja-JP',{dateStyle:'full'}).format(new Date());
+const taskNames=['今日の目標を決める','大事なポイントをノートにまとめる','教科書を閉じて思い出す（アクティブリコール）','白紙に覚えていることを書き出す（ブラー​​ティング）','「なぜ？」「どうして？」を考える','小学生にもわかる言葉で説明する（ファインマン）','読む前に質問を作る','答えを予想してから確認する','大きな内容を小さく分けて覚える','自分で小テストを作る','集中できる場所で勉強する','最後に今日の内容を復習する','明日の準備をして、睡眠時間を確保する'];
+let taskState=load('tasks',{});let scheduleState=load('schedule',{});
+const taskBox=$('tasks');
+taskNames.forEach((name,i)=>{let div=document.createElement('div');div.className='task'+(taskState[i]?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!taskState[i];cb.id='t'+i;let lab=document.createElement('label');lab.htmlFor=cb.id;lab.textContent=name;cb.addEventListener('change',()=>{taskState[i]=cb.checked;save('tasks',taskState);div.classList.toggle('done',cb.checked);updateProgress()});div.append(cb,lab);taskBox.append(div)});
+const slots=[['18:00–18:30','帰宅・移動'],['18:30–19:30','休憩・夕食・自由時間'],['19:30–19:55','ノートに重要ポイントを書く'],['19:55–20:00','休憩'],['20:00–20:25','暗記・思い出す練習'],['20:25–20:30','休憩'],['20:30–20:55','「なぜ？」を考えて説明する'],['20:55–21:00','休憩'],['21:00–21:25','自分で作った小テスト'],['21:25–21:30','休憩'],['21:30–21:45','今日のまとめ・復習'],['21:45〜','寝る準備・リラックス']];
+slots.forEach((s,i)=>{let div=document.createElement('div');div.className='slot';let time=document.createElement('time');time.textContent=s[0];let label=document.createElement('span');label.textContent=s[1];let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!scheduleState[i];cb.setAttribute('aria-label',s[1]+' 完了');cb.addEventListener('change',()=>{scheduleState[i]=cb.checked;save('schedule',scheduleState)});div.append(time,label,cb);$('schedule').append(div)});
+[1,3,7,14].forEach(day=>{let d=document.createElement('div');d.className='review';let strong=document.createElement('strong');strong.textContent=day+'日後';let lab=document.createElement('label');let cb=document.createElement('input');cb.type='checkbox';cb.checked=!!load('reviews',{})[day];cb.addEventListener('change',()=>{let r=load('reviews',{});r[day]=cb.checked;save('reviews',r)});lab.append(cb,document.createTextNode(' 復習した'));d.append(strong,lab);$('reviews').append(d)});
+function updateProgress(){let n=taskNames.filter((_,i)=>taskState[i]).length;let p=Math.round(n/taskNames.length*100);$('percent').textContent=p+'%';$('bar').style.width=p+'%';$('count').textContent=n+' / '+taskNames.length}
+updateProgress();
+$('subject').value=load('subject','');$('subject').addEventListener('input',e=>save('subject',e.target.value));
+$('notes').value=load('notes','');$('notes').addEventListener('input',e=>save('notes',e.target.value));
+$('sleep').checked=load('sleep',false);$('sleep').addEventListener('change',e=>save('sleep',e.target.checked));
+let mode='focus',remaining=1500,interval=null,sessions=load('sessions',0);
+function showClock(){let m=Math.floor(remaining/60),s=remaining%60;$('clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function setMode(m){mode=m;remaining=m==='focus'?1500:300;$('focusMode').classList.toggle('active',m==='focus');$('breakMode').classList.toggle('active',m==='break');$('timerHint').textContent=m==='focus'?'集中タイム！まずは一つ進めよう。':'休憩タイム！水分をとってリラックス。';showClock()}
+$('focusMode').onclick=()=>{clearInterval(interval);interval=null;setMode('focus')};
+$('breakMode').onclick=()=>{clearInterval(interval);interval=null;setMode('break')};
+$('start').onclick=()=>{if(interval)return;interval=setInterval(()=>{remaining--;showClock();if(remaining<=0){clearInterval(interval);interval=null;if(mode==='focus'){sessions++;save('sessions',sessions);$('sessions').textContent=sessions}alert(mode==='focus'?'25分おつかれさま！5分休憩しよう。':'休憩おわり！次の勉強を始めよう。');setMode(mode==='focus'?'break':'focus')}},1000)};
+$('pause').onclick=()=>{clearInterval(interval);interval=null};
+$('reset').onclick=()=>{clearInterval(interval);interval=null;setMode(mode)};
+$('sessions').textContent=sessions;showClock();
+</script>
+</body></html>
